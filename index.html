@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Office Food Fest • โลมาน้อยชวนชิม</title>
+
+  <!-- Google Fonts: Mali / Prompt / Plus Jakarta Sans for Cute & Clean Readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            cute: ['Mitr', 'Prompt', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Mitr', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Canvas Confetti & Tone.js -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    :root {
+      --ocean-top: #E0F7FA;
+      --ocean-mid: #BAE6FD;
+      --ocean-bot: #E0E7FF;
+      --accent-main: #0EA5E9;
+      --accent-pink: #FB7185;
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bouncy-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--ocean-top) 0%, var(--ocean-mid) 52%, var(--ocean-bot) 100%);
+      color: #0F172A;
+      font-family: 'Prompt', sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background 0.8s var(--spring-ease);
+    }
+
+    /* ========================================================= */
+    /* PASTEL OCEAN STAGE, FLOATING BUBBLES & SINE WAVES         */
+    /* ========================================================= */
+    .ocean-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sun-beam {
+      position: absolute;
+      top: -15%;
+      left: 50%;
+      width: 140vw;
+      max-width: 720px;
+      height: 55vh;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(186, 230, 253, 0.15) 60%, transparent 75%);
+      filter: blur(28px);
+      animation: sunPulse 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes sunPulse {
+      0% { transform: translateX(-50%) scale(0.95); opacity: 0.75; }
+      100% { transform: translateX(-50%) scale(1.06); opacity: 1; }
+    }
+
+    /* Translucent Soap / Water Bubbles */
+    .water-bubble {
+      position: absolute;
+      bottom: -60px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.25) 55%, rgba(56, 189, 248, 0.25) 100%);
+      box-shadow:
+        inset 0 0 8px rgba(255, 255, 255, 0.85),
+        0 4px 12px rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      animation: bubbleRise var(--dur, 12s) linear infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes bubbleRise {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8);
+        opacity: 0;
+      }
+      12% { opacity: 0.85; }
+      50% { transform: translateY(-52vh) translateX(var(--sway, 16px)) scale(1); }
+      88% { opacity: 0.75; }
+      100% {
+        transform: translateY(-112vh) translateX(calc(var(--sway, 16px) * -0.6)) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    /* Animated Ocean Waves */
+    .wave-container {
+      position: fixed;
+      bottom: 58px;
+      left: 0;
+      width: 100%;
+      height: 76px;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .wave-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .wave-back {
+      animation: waveSlide 14s linear infinite;
+      opacity: 0.45;
+    }
+
+    .wave-front {
+      animation: waveSlide 9s linear infinite reverse;
+      opacity: 0.75;
+    }
+
+    @keyframes waveSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ========================================================= */
+    /* PEARL GLASSMORPHISM CARDS (3D GLOSSY BUBBLE FEEL)         */
+    /* ========================================================= */
+    .pearl-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.66) 100%);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 18px 38px -14px rgba(14, 116, 144, 0.18),
+        inset 0 2px 1px rgba(255, 255, 255, 1);
+    }
+
+    .pearl-nav {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 -8px 28px rgba(14, 116, 144, 0.08);
+    }
+
+    /* ========================================================= */
+    /* KAWAII DOLPHIN MASCOT ANIMATIONS                          */
+    /* ========================================================= */
+    .dolphin-bob {
+      animation: dolphinBob 3.2s ease-in-out infinite;
+      transform-origin: center center;
+    }
+
+    @keyframes dolphinBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+
+    .dolphin-jump-joy {
+      animation: dolphinJumpJoy 0.85s var(--bouncy-ease) infinite alternate;
+    }
+
+    @keyframes dolphinJumpJoy {
+      0% { transform: translateY(4px) rotate(-8deg) scale(0.96); }
+      100% { transform: translateY(-12px) rotate(8deg) scale(1.06); }
+    }
+
+    .dolphin-blink {
+      animation: eyeBlink 4.2s infinite;
+      transform-origin: center;
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    /* ========================================================= */
+    /* 3D SPRING CARD TRANSITIONS & SLIDING PILLS                */
+    /* ========================================================= */
+    .perspective-stage {
+      perspective: 1000px;
+    }
+
+    .card-spring-in {
+      animation: cardSpringIn 0.5s var(--bouncy-ease) forwards;
+      transform-origin: center top;
+    }
+
+    @keyframes cardSpringIn {
+      0% {
+        opacity: 0;
+        transform: rotateX(-14deg) translateY(16px) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: rotateX(0deg) translateY(0) scale(1);
+      }
+    }
+
+    .view-enter {
+      animation: viewFadePop 0.38s var(--spring-ease) forwards;
+    }
+
+    @keyframes viewFadePop {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sliding-pill {
+      transition: transform 0.42s var(--bouncy-ease);
+      will-change: transform;
+    }
+
+    /* ========================================================= */
+    /* TACTILE BUBBLE RATING BUTTONS                             */
+    /* ========================================================= */
+    .bubble-rate-btn {
+      transition: transform 0.28s var(--bouncy-ease), background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .bubble-rate-btn:active {
+      transform: scale(0.86);
+    }
+
+    .bubble-rate-active {
+      background: linear-gradient(145deg, #38BDF8 0%, #0284C7 100%);
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+      box-shadow:
+        0 8px 18px -4px rgba(2, 132, 199, 0.45),
+        inset 0 2px 3px rgba(255, 255, 255, 0.65);
+    }
+
+    .bubble-pop-anim {
+      animation: bubbleSquish 0.4s var(--bouncy-ease);
+    }
+
+    @keyframes bubbleSquish {
+      0% { transform: scale(0.85); }
+      50% { transform: scale(1.16, 0.92); }
+      75% { transform: scale(0.96, 1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .emoji-hop {
+      display: inline-block;
+      animation: emojiHop 0.36s var(--bouncy-ease);
+    }
+
+    @keyframes emojiHop {
+      0% { transform: scale(0.5) translateY(4px); }
+      65% { transform: scale(1.25) translateY(-3px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* ========================================================= */
+    /* GLOSSY DOLPHIN CTA BUTTON                                 */
+    /* ========================================================= */
+    .dolphin-cta {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 50%, #FB7185 100%);
+      box-shadow:
+        0 12px 26px -6px rgba(14, 165, 233, 0.48),
+        inset 0 2px 2px rgba(255, 255, 255, 0.65);
+      transition: transform 0.25s var(--bouncy-ease);
+    }
+
+    .dolphin-cta:active {
+      transform: scale(0.95);
+    }
+
+    .dolphin-cta::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+      transform: skewX(-24deg);
+      animation: glossyShine 3s infinite;
+    }
+
+    @keyframes glossyShine {
+      0%, 55% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    /* ========================================================= */
+    /* PODIUM STAGE ANIMATIONS (RANK 1, 2, 3, 4)                 */
+    /* ========================================================= */
+    .podium-rise {
+      transform-origin: bottom center;
+      animation: podiumRiseUp 0.68s var(--bouncy-ease) backwards;
+    }
+
+    @keyframes podiumRiseUp {
+      0% {
+        opacity: 0;
+        transform: scaleY(0.15) translateY(30px);
+      }
+      100% {
+        opacity: 1;
+        transform: scaleY(1) translateY(0);
+      }
+    }
+
+    .crown-float {
+      animation: crownFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes crownFloat {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-5px) rotate(4deg); }
+    }
+
+    .sunburst-spin {
+      animation: spinSlow 18s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Tap Burst Sparkle Particle */
+    .tap-sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 16px;
+      animation: sparkleFly 0.75s var(--spring-ease) forwards;
+    }
+
+    @keyframes sparkleFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25); }
+    }
+
+    .shake-x {
+      animation: shakeX 0.36s ease-in-out;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .pb-safe {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.45rem);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-300/40 selection:text-sky-950">
+
+  <!-- ========================================================= -->
+  <!-- ANIMATED OCEAN & BUBBLE BACKDROP                          -->
+  <!-- ========================================================= -->
+  <div class="ocean-backdrop" aria-hidden="true">
+    <div class="sun-beam"></div>
+    <div id="bubble-field"></div>
+  </div>
+
+  <!-- Undulating Pastel Ocean Waves above Bottom Bar -->
+  <div class="wave-container" aria-hidden="true">
+    <svg class="wave-svg wave-back" viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path d="M0,45 C150,95 350,0 600,45 C850,90 1050,5 1200,45 L1200,120 L0,120 Z" fill="#7DD3FC" />
+    </svg>
+    <svg class="wave-svg wave-front" viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path d="M0,65 C200,15 400,105 600,65 C800,25 1000,100 1200,65 L1200,120 L0,120 Z" fill="#FFFFFF" />
+    </svg>
+  </div>
+
+  <!-- Floating Toast -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-full max-w-xs px-4 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ========================================================= -->
+  <!-- KAWAII HEADER WITH INTERACTIVE DOLPHIN MASCOT             -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-white/75 backdrop-blur-xl border-b border-white/90 shadow-sm">
+    <div class="max-w-md mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2" onclick="petDolphin(event)">
+        <!-- Cute Mini Dolphin SVG -->
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-200 to-cyan-100 border border-white flex items-center justify-center shadow-sm cursor-pointer active:scale-90 transition">
+          <svg class="w-7 h-7 dolphin-bob" viewBox="0 0 64 64" fill="none">
+            <path d="M14 38C14 23 26 14 40 16C48 17 54 23 56 30C58 31 61 32 61 34C61 36 57 37 53 37C49 43 40 46 30 45C23 44 17 48 11 52C12 47 14 43 14 38Z" fill="#38BDF8"/>
+            <path d="M18 39C24 42 36 43 49 36C44 43 34 45 25 43C20 42 16 45 13 48C14 44 16 41 18 39Z" fill="#E0F2FE"/>
+            <path d="M31 16C33 10 38 8 40 9C38 12 37 15 38 17Z" fill="#0284C7"/>
+            <path d="M32 34C30 39 26 41 24 40C26 37 28 34 29 32Z" fill="#0284C7"/>
+            <circle cx="47" cy="28" r="2.6" fill="#0F172A" class="dolphin-blink"/>
+            <circle cx="47.8" cy="27.2" r="0.9" fill="#FFFFFF"/>
+            <ellipse cx="44" cy="32" rx="3" ry="1.8" fill="#FDA4AF" opacity="0.85"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-cute font-semibold text-base text-sky-950 tracking-tight">Food Fest</span>
+            <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-700 border border-amber-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              Demo
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleSound()" id="btn-sound" aria-label="เสียง"
+          class="w-9 h-9 rounded-full bg-sky-50 hover:bg-sky-100 active:scale-90 transition flex items-center justify-center text-sm border border-sky-200/80 shadow-xs">
+          🔊
+        </button>
+        <button onclick="fetchAllData(true)" aria-label="รีเฟรช"
+          class="w-9 h-9 rounded-full bg-sky-50 hover:bg-sky-100 active:scale-90 transition flex items-center justify-center text-sky-700 border border-sky-200/80 shadow-xs">
+          <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+        <button onclick="openSettingsModal()" aria-label="ตั้งค่า"
+          class="w-9 h-9 rounded-full bg-sky-50 hover:bg-sky-100 active:scale-90 transition flex items-center justify-center text-sm border border-sky-200/80 shadow-xs">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN MOBILE STAGE                                         -->
+  <!-- ========================================================= -->
+  <main class="relative z-10 max-w-md mx-auto px-4 pt-3.5 pb-28">
+
+    <!-- ======================================================= -->
+    <!-- VIEW 1: VOTE                                            -->
+    <!-- ======================================================= -->
+    <section id="view-vote" class="view-enter space-y-3.5">
+
+      <!-- Sliding 4-Day Bubble Switcher -->
+      <div class="relative p-1.5 rounded-2xl bg-white/65 backdrop-blur-md border border-white/90 shadow-sm grid grid-cols-4 gap-1" role="tablist">
+        <div id="day-sliding-pill"
+          class="sliding-pill absolute top-1.5 bottom-1.5 left-1.5 w-[calc(25%-0.375rem)] rounded-xl bg-gradient-to-r from-sky-400 to-cyan-400 shadow-md pointer-events-none">
+        </div>
+        <div id="day-tabs-buttons" class="contents"></div>
+      </div>
+
+      <!-- 3D Perspective Restaurant Hero Card + Mascot -->
+      <div class="perspective-stage">
+        <div id="hero-store-card" class="pearl-card rounded-3xl p-4 card-spring-in relative overflow-hidden">
+          <!-- Cute Water Droplet Accent -->
+          <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-sky-200/40 pointer-events-none"></div>
+
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="hero-emoji" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-100 to-pink-50 border-2 border-white flex items-center justify-center text-3xl shrink-0 shadow-sm dolphin-bob">
+                🍜
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="hero-day-label" class="text-[11px] font-bold text-sky-600">
+                    วันที่ 1
+                  </span>
+                  <span id="hero-status-dot" class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-100/90 px-2 py-0.5 rounded-full">
+                    ● เปิดโหวต
+                  </span>
+                </div>
+                <h1 id="hero-shop-name" class="font-cute text-lg font-semibold text-slate-900 truncate mt-0.5">
+                  กำลังโหลด...
+                </h1>
+                <p id="hero-menu" class="text-xs text-slate-500 truncate">
+                  -
+                </p>
+              </div>
+            </div>
+
+            <!-- Animated Radial Score Ring -->
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center bg-white/80 rounded-full shadow-xs border border-white">
+              <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                <circle cx="28" cy="28" r="22" stroke="#E0F2FE" stroke-width="4.5" fill="none" />
+                <circle id="hero-score-ring" cx="28" cy="28" r="22" stroke="url(#dolphinGrad)" stroke-width="4.5" stroke-linecap="round" fill="none"
+                  stroke-dasharray="138.2" stroke-dashoffset="138.2" class="transition-all duration-700 ease-out" />
+                <defs>
+                  <linearGradient id="dolphinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38BDF8" />
+                    <stop offset="100%" stop-color="#FB7185" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="hero-score-num" class="font-display text-sm font-extrabold text-sky-950 leading-none">0.0</span>
+                <span id="hero-vote-count" class="text-[9px] font-medium text-slate-500 mt-0.5">0 โหวต</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Closed / Upcoming State -->
+      <div id="closed-card" class="hidden pearl-card rounded-3xl p-8 text-center space-y-2">
+        <div class="text-4xl dolphin-bob">🐬💤</div>
+        <h2 id="closed-title" class="font-cute text-base font-semibold text-slate-800">ยังไม่เปิดให้โหวต</h2>
+        <p class="text-xs text-slate-500">เลือกวันที่เปิดโหวตด้านบนได้เลย</p>
+      </div>
+
+      <!-- Clean Kawaii Bubble Vote Form -->
+      <form id="vote-form" onsubmit="handleVoteSubmit(event)" class="pearl-card rounded-3xl p-4 sm:p-5 space-y-4">
+
+        <!-- Employee ID -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="input-voter" class="text-xs font-semibold text-slate-700">รหัสพนักงาน</label>
+            <span id="edit-mode-badge" class="hidden text-[10px] font-semibold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">
+              ✏️ แก้ไขคะแนนเดิม
+            </span>
+          </div>
+          <div class="relative">
+            <input
+              type="text"
+              id="input-voter"
+              maxlength="7"
+              autocomplete="off"
+              placeholder="GC12345"
+              oninput="handleVoterInput(this)"
+              class="w-full h-11 px-4 rounded-2xl bg-white/90 border-2 border-sky-100 focus:border-sky-400 focus:outline-none font-display text-base font-bold tracking-widest uppercase text-slate-900 placeholder:text-slate-300 transition"
+            />
+            <span id="voter-check" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
+              GCxxxxx
+            </span>
+          </div>
+        </div>
+
+        <!-- 3 Tactile Bubble Scales -->
+        <div class="space-y-3.5">
+          <!-- Taste -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-sm font-semibold text-slate-800">รสชาติ</span>
+              <span id="react-taste" class="text-xs font-bold text-sky-600 flex items-center gap-1">
+                <span class="emoji-hop">👑</span> 5/5
+              </span>
+            </div>
+            <div id="scale-taste" class="grid grid-cols-5 gap-2"></div>
+          </div>
+
+          <!-- Value -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-sm font-semibold text-slate-800">ความคุ้มค่า</span>
+              <span id="react-value" class="text-xs font-bold text-sky-600 flex items-center gap-1">
+                <span class="emoji-hop">👑</span> 5/5
+              </span>
+            </div>
+            <div id="scale-value" class="grid grid-cols-5 gap-2"></div>
+          </div>
+
+          <!-- Repeat -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-sm font-semibold text-slate-800">ซ้ำอีกไหม</span>
+              <span id="react-repeat" class="text-xs font-bold text-sky-600 flex items-center gap-1">
+                <span class="emoji-hop">👑</span> 5/5
+              </span>
+            </div>
+            <div id="scale-repeat" class="grid grid-cols-5 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Short Comment -->
+        <div>
+          <input
+            type="text"
+            id="input-comment"
+            maxlength="200"
+            placeholder="คอมเมนต์สั้นๆ (ไม่บังคับ)..."
+            class="w-full h-10 px-4 rounded-2xl bg-white/80 border border-sky-100 focus:border-sky-400 focus:outline-none text-xs text-slate-800 placeholder:text-slate-400 transition"
+          />
+        </div>
+
+        <!-- Glossy Dolphin CTA Button -->
+        <button
+          type="submit"
+          id="btn-submit"
+          class="dolphin-cta w-full h-12 rounded-2xl text-white font-cute font-semibold text-base tracking-wide flex items-center justify-center gap-2"
+        >
+          <span id="btn-submit-label">ส่งคะแนนโหวต</span>
+          <span class="text-lg">🐬✨</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 2: PODIUM SHOWCASE (RANK 1, 2, 3, 4 ONLY!)         -->
+    <!-- ======================================================= -->
+    <section id="view-ranking" class="view-enter hidden space-y-4">
+
+      <!-- Clean Podium Header -->
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span class="text-xl dolphin-bob">🐬</span>
+          <h2 class="font-cute text-lg font-semibold text-sky-950">โพเดี้ยมสุดยอดร้าน</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-white/80 border border-white text-xs font-semibold text-sky-800 shadow-xs">
+          รวม <strong id="total-votes-badge" class="font-display text-sky-600">0</strong> โหวต
+        </span>
+      </div>
+
+      <!-- Grand Top 3 Podium Stage (Rank #2 Left | Rank #1 Center | Rank #3 Right) -->
+      <div id="podium-top3-stage" class="pearl-card rounded-3xl pt-7 pb-0 px-3 relative overflow-hidden">
+        <!-- Subtle Rotating Sunburst behind Rank #1 -->
+        <div class="absolute top-2 left-1/2 -translate-x-1/2 w-56 h-56 pointer-events-none opacity-35">
+          <svg class="w-full h-full sunburst-spin" viewBox="0 0 200 200">
+            <g fill="#FDE047">
+              <polygon points="100,100 92,0 108,0" />
+              <polygon points="100,100 165,25 178,38" />
+              <polygon points="100,100 200,92 200,108" />
+              <polygon points="100,100 178,162 165,175" />
+              <polygon points="100,100 108,200 92,200" />
+              <polygon points="100,100 35,175 22,162" />
+              <polygon points="100,100 0,108 0,92" />
+              <polygon points="100,100 22,38 35,25" />
+            </g>
+          </svg>
+        </div>
+
+        <div id="podium-columns" class="relative z-10 grid grid-cols-3 items-end gap-2 pt-2">
+          <!-- Injected dynamically: #2, #1, #3 -->
+        </div>
+      </div>
+
+      <!-- Rank #4 Runner-Up Podium Pedestal -->
+      <div id="podium-rank4-slot">
+        <!-- Injected dynamically: #4 -->
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 3: REVIEWS                                         -->
+    <!-- ======================================================= -->
+    <section id="view-reviews" class="view-enter hidden space-y-3">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="review-filter-bar">
+        <button onclick="setReviewFilter('all')" data-day="all" class="rev-pill px-3.5 h-8 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-xs shrink-0 transition">ทั้งหมด</button>
+        <button onclick="setReviewFilter(1)" data-day="1" class="rev-pill px-3.5 h-8 rounded-full text-xs font-medium bg-white/80 text-slate-600 border border-white shrink-0 transition">วันที่ 1</button>
+        <button onclick="setReviewFilter(2)" data-day="2" class="rev-pill px-3.5 h-8 rounded-full text-xs font-medium bg-white/80 text-slate-600 border border-white shrink-0 transition">วันที่ 2</button>
+        <button onclick="setReviewFilter(3)" data-day="3" class="rev-pill px-3.5 h-8 rounded-full text-xs font-medium bg-white/80 text-slate-600 border border-white shrink-0 transition">วันที่ 3</button>
+        <button onclick="setReviewFilter(4)" data-day="4" class="rev-pill px-3.5 h-8 rounded-full text-xs font-medium bg-white/80 text-slate-600 border border-white shrink-0 transition">วันที่ 4</button>
+      </div>
+
+      <div id="reviews-container" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- KAWAII PEARL BOTTOM NAVIGATION BAR                        -->
+  <!-- ========================================================= -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 pearl-nav pb-safe">
+    <div class="max-w-md mx-auto px-4 h-16 relative grid grid-cols-3 items-center">
+      <!-- Sliding Active Bubble Pill -->
+      <div id="nav-sliding-pill"
+        class="sliding-pill absolute top-2 bottom-2 left-4 w-[calc((100%-2rem)/3)] rounded-2xl bg-gradient-to-r from-sky-100 to-cyan-100 border border-sky-200/80 pointer-events-none">
+      </div>
+
+      <button onclick="switchView('vote')" id="nav-vote"
+        class="relative z-10 h-12 flex flex-col items-center justify-center gap-0.5 text-sky-700 font-bold transition active:scale-90">
+        <span class="text-lg leading-none">🐬</span>
+        <span class="text-[11px]">โหวต</span>
+      </button>
+
+      <button onclick="switchView('ranking')" id="nav-ranking"
+        class="relative z-10 h-12 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition active:scale-90">
+        <span class="text-lg leading-none">🏆</span>
+        <span class="text-[11px]">โพเดี้ยม</span>
+      </button>
+
+      <button onclick="switchView('reviews')" id="nav-reviews"
+        class="relative z-10 h-12 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition active:scale-90">
+        <span class="text-lg leading-none">💬</span>
+        <span class="text-[11px]">รีวิว</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- GRAND DOLPHIN CELEBRATION MODAL                           -->
+  <!-- ========================================================= -->
+  <div id="success-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-sky-950/45 backdrop-blur-md p-0 sm:p-4">
+    <div class="pearl-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 pb-8 sm:pb-6 text-center space-y-4 card-spring-in relative overflow-hidden">
+
+      <!-- Leaping Happy Dolphin SVG -->
+      <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-b from-sky-200 to-cyan-100 border-4 border-white shadow-lg flex items-center justify-center">
+        <svg class="w-16 h-16 dolphin-jump-joy" viewBox="0 0 64 64" fill="none">
+          <path d="M14 38C14 23 26 14 40 16C48 17 54 23 56 30C58 31 61 32 61 34C61 36 57 37 53 37C49 43 40 46 30 45C23 44 17 48 11 52C12 47 14 43 14 38Z" fill="#0EA5E9"/>
+          <path d="M18 39C24 42 36 43 49 36C44 43 34 45 25 43C20 42 16 45 13 48C14 44 16 41 18 39Z" fill="#F0F9FF"/>
+          <path d="M31 16C33 10 38 8 40 9C38 12 37 15 38 17Z" fill="#0369A1"/>
+          <path d="M32 34C30 39 26 41 24 40C26 37 28 34 29 32Z" fill="#0369A1"/>
+          <!-- Happy Curved Eye -->
+          <path d="M44.5 28.5C45.5 26.5 48.5 26.5 49.5 28.5" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="44" cy="32" rx="3.2" ry="2" fill="#FB7185" opacity="0.9"/>
+          <!-- Heart Sparkle -->
+          <path d="M22 14C22 12.5 23.8 11.8 25 13C26.2 11.8 28 12.5 28 14C28 16.2 25 18 25 18C25 18 22 16.2 22 14Z" fill="#FB7185"/>
+        </svg>
+      </div>
+
+      <div>
+        <h3 class="font-cute text-2xl font-semibold text-sky-950">เย้! โหวตสำเร็จแล้ว</h3>
+        <p id="success-detail" class="text-xs font-medium text-slate-600 mt-1">วันที่ 1 • 5.0/5.0</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button onclick="closeSuccessAndPodium()"
+          class="dolphin-cta h-11 rounded-2xl text-white text-sm font-cute font-semibold">
+          ดูโพเดี้ยม 🏆
+        </button>
+        <button onclick="closeSuccessModal()"
+          class="h-11 rounded-2xl bg-white/90 hover:bg-white text-slate-700 text-sm font-semibold border border-sky-100 transition">
+          ปิด
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SETTINGS & ADMIN MODAL                                    -->
+  <!-- ========================================================= -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-sky-950/45 backdrop-blur-md">
+    <div class="bg-white border border-sky-100 w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[88dvh] flex flex-col shadow-2xl card-spring-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 class="font-cute text-sm font-semibold text-slate-900">⚙️ ตั้งค่า & Admin</h3>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- GAS URL -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-700">Apps Script Web App URL</label>
+          <input type="url" id="input-gas-url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-sky-400 focus:outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="saveGasUrl()" class="h-9 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition">เชื่อมต่อ</button>
+            <button onclick="useDemoMode()" class="h-9 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold transition">Demo Mode</button>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Admin Unlock -->
+        <div id="admin-lock" class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold text-slate-700">🔐 Admin</span>
+            <span class="text-slate-400">รหัส: admin1234</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="password" id="input-admin-pass" placeholder="รหัสผ่าน"
+              onkeydown="if(event.key==='Enter') unlockAdmin()"
+              class="flex-1 h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none" />
+            <button onclick="unlockAdmin()" class="px-4 h-10 rounded-xl bg-slate-900 text-white text-xs font-bold">ปลดล็อก</button>
+          </div>
+        </div>
+
+        <!-- Admin Editor -->
+        <div id="admin-panel" class="hidden space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-emerald-600 font-semibold">✓ โหมดแก้ไขร้าน</span>
+            <input type="text" id="input-new-pass" class="w-24 h-8 px-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900" />
+          </div>
+
+          <div id="admin-days-container" class="space-y-2.5"></div>
+
+          <button onclick="saveAdminConfig()" id="btn-save-cfg"
+            class="dolphin-cta w-full h-11 rounded-xl text-white text-xs font-bold">
+            บันทึกการเปลี่ยนแปลง
+          </button>
+
+          <button onclick="document.getElementById('reset-confirm').classList.remove('hidden')"
+            class="w-full h-9 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">
+            ล้างผลโหวตทั้งหมด
+          </button>
+
+          <div id="reset-confirm" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+            <span class="text-xs text-rose-700 font-medium">ยืนยันลบทั้งหมด?</span>
+            <div class="flex gap-1.5">
+              <button onclick="document.getElementById('reset-confirm').classList.add('hidden')" class="px-3 h-8 rounded-lg bg-white text-xs">ยกเลิก</button>
+              <button onclick="executeResetVotes()" id="btn-confirm-reset" class="px-3 h-8 rounded-lg bg-rose-600 text-white text-xs font-bold">ลบเลย</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION ENGINE                                        -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================================
+    // 👇 วางลิงก์ Web App URL จาก Google Apps Script (ที่ลงท้ายด้วย /exec) ในเครื่องหมายคำพูดด้านล่างนี้ 👇
+    const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-SmSP0hrk0o2zFoItxb_xEJsd_Rk6ASLgTUJfGiiFURyQZC8K-2VxtAVgYw9S8DR80A/exec';
+    // =========================================================================
+
+    const EMP_ID_REGEX = /^GC\d{5}$/;
+
+    const STORAGE_KEYS = {
+      GAS_URL: 'off_fest_dolphin_gas_url',
+      VOTER_ID: 'off_fest_dolphin_voter_id',
+      DEVICE_ID: 'off_fest_dolphin_device_id',
+      MOCK_CONFIG: 'off_fest_dolphin_mock_config',
+      MOCK_VOTES: 'off_fest_dolphin_mock_votes'
+    };
+
+    function getDefaultGasUrl() {
+      const url = (GOOGLE_APPS_SCRIPT_URL || '').trim();
+      return (url && url !== 'PASTE_YOUR_WEB_APP_URL_HERE') ? url : '';
+    }
+
+    function getGasUrl() {
+      const saved = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || localStorage.getItem('foodfest_gas_url') || '').trim();
+      return saved || getDefaultGasUrl();
+    }
+
+    // Cute dolphin & ocean reaction emojis for 1-5 rating
+    const DOLPHIN_REACTIONS = {
+      1: '🫧',
+      2: '🐟',
+      3: '🐬',
+      4: '💖',
+      5: '👑'
+    };
+
+    const DEFAULT_CONFIG = {
+      adminPassword: 'admin1234',
+      days: [
+        { day: 1, dateLabel: 'จันทร์', shopName: 'ราเมนข้อสอบ & เกี๊ยวซ่า', menu: 'ทงคตสึราเมน • เกี๊ยวซ่าชีส', emoji: '🍜', status: 'open' },
+        { day: 2, dateLabel: 'อังคาร', shopName: 'กะเพราถาดยักษ์พ่นไฟ', menu: 'กะเพราเนื้อไข่ลาวา • หมูกรอบ', emoji: '🍛', status: 'open' },
+        { day: 3, dateLabel: 'พุธ', shopName: 'ส้มตำ & ไก่ย่างเขาสวนกวาง', menu: 'ตำหลวงพระบาง • ไก่ย่าง', emoji: '🥗', status: 'open' },
+        { day: 4, dateLabel: 'พฤหัสฯ', shopName: 'ครอฟเฟิล & ชาไทยสเลอปี้', menu: 'ครอฟเฟิลอัลมอนด์ • ชาไทย', emoji: '🧇', status: 'upcoming' }
+      ]
+    };
+
+    const SAMPLE_VOTES = [
+      { id: 'v_d1_GC10245', day: 1, voter: 'GC10245', deviceId: 'dev_1', taste: 5, value: 5, repeat: 5, comment: 'น้ำซุปเข้มข้น หมูชาชูนุ่มละลายในปาก!', timestamp: new Date(Date.now() - 5400000).toISOString() },
+      { id: 'v_d1_GC10899', day: 1, voter: 'GC10899', deviceId: 'dev_4', taste: 5, value: 4, repeat: 5, comment: 'เกี๊ยวซ่ากรอบนอกนุ่มใน อร่อยมาก', timestamp: new Date(Date.now() - 4800000).toISOString() },
+      { id: 'v_d2_GC20488', day: 2, voter: 'GC20488', deviceId: 'dev_2', taste: 5, value: 4, repeat: 4, comment: 'หมูกรอบฟูมาก ผัดถึงเครื่องพริกกระเทียม', timestamp: new Date(Date.now() - 2700000).toISOString() },
+      { id: 'v_d3_GC31902', day: 3, voter: 'GC31902', deviceId: 'dev_3', taste: 4, value: 4, repeat: 4, comment: 'ไก่ย่างหอมสมุนไพร ส้มตำแซ่บนัวสุดๆ', timestamp: new Date(Date.now() - 900000).toISOString() }
+    ];
+
+    let state = {
+      gasUrl: getGasUrl(),
+      config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+      votes: [],
+      selectedDay: 1,
+      ratings: { taste: 5, value: 5, repeat: 5 },
+      activeView: 'vote',
+      reviewFilter: 'all',
+      isAdminUnlocked: false,
+      soundEnabled: true,
+      deviceId: '',
+      displayedScore: 0
+    };
+
+    // =========================================================================
+    // AMBIENT FLOATING BUBBLES & TAP SPARKLES
+    // =========================================================================
+    function initOceanBubbles() {
+      const field = document.getElementById('bubble-field');
+      field.innerHTML = '';
+      for (let i = 0; i < 16; i++) {
+        const b = document.createElement('div');
+        const size = 10 + Math.random() * 24;
+        b.className = 'water-bubble';
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${Math.random() * 96}%`;
+        b.style.setProperty('--dur', `${9 + Math.random() * 9}s`);
+        b.style.setProperty('--sway', `${(Math.random() - 0.5) * 34}px`);
+        b.style.animationDelay = `${-Math.random() * 14}s`;
+        field.appendChild(b);
+      }
+    }
+
+    function spawnTapSparkles(x, y, emojis = ['🫧', '✨', '🐬', '💖']) {
+      for (let i = 0; i < 6; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'tap-sparkle';
+        sp.textContent = emojis[i % emojis.length];
+        sp.style.left = `${x}px`;
+        sp.style.top = `${y}px`;
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+        const dist = 34 + Math.random() * 32;
+        sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty('--dy', `${Math.sin(angle) * dist - 16}px`);
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 760);
+      }
+    }
+
+    function petDolphin(e) {
+      playBubblePop('G5');
+      triggerHaptic(15);
+      spawnTapSparkles(e.clientX || 60, e.clientY || 32, ['🐬', '💖', '🫧', '✨']);
+    }
+
+    // =========================================================================
+    // BUBBLY WATER-DROP & MARIMBA SOUND EFFECTS (TONE.JS)
+    // =========================================================================
+    let bubbleSynth = null;
+    function playBubblePop(note = 'C5') {
+      if (!state.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') Tone.start();
+        if (!bubbleSynth) {
+          bubbleSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.008, decay: 0.14, sustain: 0.02, release: 0.25 },
+            volume: -10
+          }).toDestination();
+        }
+        bubbleSynth.triggerAttackRelease(note, '16n');
+      } catch (e) {}
+    }
+
+    function playDolphinCelebration() {
+      if (!state.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') Tone.start();
+        if (!bubbleSynth) playBubblePop('C5');
+        const now = Tone.now();
+        ['C5', 'E5', 'G5', 'B5', 'C6'].forEach((n, idx) => {
+          bubbleSynth.triggerAttackRelease(n, '16n', now + idx * 0.065);
+        });
+      } catch (e) {}
+    }
+
+    function triggerHaptic(pattern = 12) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (state.soundEnabled) playBubblePop('A5');
+    }
+
+    // =========================================================================
+    // GOOGLE APPS SCRIPT API + DEMO FALLBACK
+    // =========================================================================
+    function getDeviceId() {
+      let id = localStorage.getItem(STORAGE_KEYS.DEVICE_ID);
+      if (!id) {
+        id = 'dev_' + Math.random().toString(36).substring(2, 10);
+        localStorage.setItem(STORAGE_KEYS.DEVICE_ID, id);
+      }
+      return id;
+    }
+
+    async function callGasApi(action, payload = {}) {
+      state.gasUrl = getGasUrl();
+      if (!state.gasUrl) return mockGasApi(action, payload);
+      const res = await fetch(state.gasUrl, {
+        method: 'POST',
+        body: JSON.stringify({ action, payload })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'API Error');
+      return json;
+    }
+
+    function mockGasApi(action, payload) {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          if (action === 'getAll') {
+            const cfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.MOCK_CONFIG) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+            const votes = JSON.parse(localStorage.getItem(STORAGE_KEYS.MOCK_VOTES) || 'null') || JSON.parse(JSON.stringify(SAMPLE_VOTES));
+            if (!localStorage.getItem(STORAGE_KEYS.MOCK_CONFIG)) localStorage.setItem(STORAGE_KEYS.MOCK_CONFIG, JSON.stringify(cfg));
+            if (!localStorage.getItem(STORAGE_KEYS.MOCK_VOTES)) localStorage.setItem(STORAGE_KEYS.MOCK_VOTES, JSON.stringify(votes));
+            resolve({ ok: true, config: cfg, votes });
+          } else if (action === 'submitVote') {
+            const votes = JSON.parse(localStorage.getItem(STORAGE_KEYS.MOCK_VOTES) || '[]');
+            const voter = String(payload.voter || '').trim().toUpperCase();
+            const day = Number(payload.day);
+            const idx = votes.findIndex(v => v.id === payload.id || (Number(v.day) === day && v.voter === voter));
+            if (idx >= 0) votes[idx] = { ...payload, voter, day };
+            else votes.push({ ...payload, voter, day });
+            localStorage.setItem(STORAGE_KEYS.MOCK_VOTES, JSON.stringify(votes));
+            resolve({ ok: true });
+          } else if (action === 'saveConfig') {
+            localStorage.setItem(STORAGE_KEYS.MOCK_CONFIG, JSON.stringify(payload));
+            resolve({ ok: true });
+          } else if (action === 'resetVotes') {
+            localStorage.setItem(STORAGE_KEYS.MOCK_VOTES, JSON.stringify([]));
+            resolve({ ok: true });
+          }
+        }, 160);
+      });
+    }
+
+    async function fetchAllData(notify = false) {
+      const icon = document.getElementById('refresh-icon');
+      icon.classList.add('animate-spin');
+      try {
+        const res = await callGasApi('getAll');
+        if (res.config && Array.isArray(res.config.days) && res.config.days.length === 4) {
+          state.config = res.config;
+        }
+        state.votes = Array.isArray(res.votes) ? res.votes : [];
+        if (!notify) {
+          const openDay = state.config.days.find(d => d.status === 'open');
+          if (openDay) state.selectedDay = openDay.day;
+        }
+        updateSyncBadge();
+        renderAll(true);
+        if (notify) showToast('อัปเดตข้อมูลแล้ว 🐬');
+      } catch (err) {
+        showToast('เชื่อมต่อไม่สำเร็จ', true);
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    function updateSyncBadge() {
+      state.gasUrl = getGasUrl();
+      const badge = document.getElementById('sync-badge');
+      if (state.gasUrl) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Live';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-700 border border-amber-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Demo';
+      }
+    }
+
+    // =========================================================================
+    // HELPERS & ANIMATED SCORE RING
+    // =========================================================================
+    function getDayStats(dayNum) {
+      const list = state.votes.filter(v => Number(v.day) === Number(dayNum));
+      const count = list.length;
+      if (!count) return { count: 0, taste: 0, value: 0, repeat: 0, overall: 0 };
+      const taste = list.reduce((s, v) => s + (Number(v.taste) || 0), 0) / count;
+      const value = list.reduce((s, v) => s + (Number(v.value) || 0), 0) / count;
+      const repeat = list.reduce((s, v) => s + (Number(v.repeat) || 0), 0) / count;
+      return { count, taste, value, repeat, overall: (taste + value + repeat) / 3 };
+    }
+
+    function animateScoreCounter(targetScore) {
+      const el = document.getElementById('hero-score-num');
+      const ring = document.getElementById('hero-score-ring');
+      const start = state.displayedScore || 0;
+      const duration = 520;
+      const startTime = performance.now();
+
+      const pct = Math.max(0, Math.min(1, targetScore / 5));
+      ring.style.strokeDashoffset = (138.2 * (1 - pct)).toFixed(1);
+
+      function frame(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = start + (targetScore - start) * eased;
+        el.textContent = current.toFixed(1);
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          state.displayedScore = targetScore;
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function maskVoterId(id) {
+      const s = String(id || '').trim().toUpperCase();
+      return s.length >= 5 ? s.slice(0, 4) + '***' : 'GC*****';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // RENDERING ENGINE
+    // =========================================================================
+    function renderAll(triggerCardAnim = false) {
+      renderDayTabs();
+      renderHeroCard(triggerCardAnim);
+      renderRatingScales();
+      renderPodium();
+      renderReviews();
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('day-tabs-buttons');
+      const pill = document.getElementById('day-sliding-pill');
+      const idx = Math.max(0, state.config.days.findIndex(d => Number(d.day) === Number(state.selectedDay)));
+      pill.style.transform = `translateX(${idx * 100}%)`;
+
+      container.innerHTML = '';
+      state.config.days.forEach((d) => {
+        const active = Number(d.day) === Number(state.selectedDay);
+        const dotColor = d.status === 'open' ? 'bg-emerald-400' : (d.status === 'upcoming' ? 'bg-amber-400' : 'bg-slate-400');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          if (Number(state.selectedDay) === Number(d.day)) return;
+          state.selectedDay = d.day;
+          playBubblePop('E5');
+          triggerHaptic(10);
+          renderAll(true);
+        };
+        btn.className = `relative z-10 h-11 rounded-xl flex flex-col items-center justify-center transition ${
+          active ? 'text-white font-bold' : 'text-slate-600 hover:text-sky-900 font-medium'
+        }`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-1 text-xs">
+            <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-white' : dotColor}"></span>
+            วันที่ ${d.day}
+          </span>
+          <span class="text-[10px] ${active ? 'text-white/90' : 'text-slate-400'}">${escapeHtml(d.dateLabel || '')}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderHeroCard(animateFlip = false) {
+      const d = state.config.days.find(item => Number(item.day) === Number(state.selectedDay)) || state.config.days[0];
+      const stats = getDayStats(d.day);
+      const card = document.getElementById('hero-store-card');
+
+      if (animateFlip) {
+        card.classList.remove('card-spring-in');
+        void card.offsetWidth;
+        card.classList.add('card-spring-in');
+      }
+
+      document.getElementById('hero-emoji').textContent = d.emoji || '🍽️';
+      document.getElementById('hero-day-label').textContent = `วันที่ ${d.day} • ${d.dateLabel || ''}`;
+      document.getElementById('hero-shop-name').textContent = d.shopName;
+      document.getElementById('hero-menu').textContent = d.menu;
+      document.getElementById('hero-vote-count').textContent = `${stats.count} โหวต`;
+
+      animateScoreCounter(stats.count > 0 ? stats.overall : 0);
+
+      const statusDot = document.getElementById('hero-status-dot');
+      const closedCard = document.getElementById('closed-card');
+      const voteForm = document.getElementById('vote-form');
+
+      if (d.status === 'open') {
+        statusDot.className = 'inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-100/90 px-2 py-0.5 rounded-full';
+        statusDot.textContent = '● เปิดโหวต';
+        closedCard.classList.add('hidden');
+        voteForm.classList.remove('hidden');
+      } else {
+        statusDot.className = 'inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full';
+        statusDot.textContent = d.status === 'upcoming' ? 'เร็วๆ นี้' : 'ปิดโหวต';
+        document.getElementById('closed-title').textContent = d.status === 'upcoming' ? 'ยังไม่เปิดให้โหวต' : 'ปิดรับผลโหวตแล้ว';
+        closedCard.classList.remove('hidden');
+        voteForm.classList.add('hidden');
+      }
+
+      prefillExistingVote();
+    }
+
+    function prefillExistingVote() {
+      const voter = (document.getElementById('input-voter').value || '').trim().toUpperCase();
+      const badge = document.getElementById('edit-mode-badge');
+      const btnLabel = document.getElementById('btn-submit-label');
+
+      if (EMP_ID_REGEX.test(voter)) {
+        const existing = state.votes.find(v => Number(v.day) === Number(state.selectedDay) && v.voter === voter);
+        if (existing) {
+          state.ratings = {
+            taste: Number(existing.taste) || 5,
+            value: Number(existing.value) || 5,
+            repeat: Number(existing.repeat) || 5
+          };
+          document.getElementById('input-comment').value = existing.comment || '';
+          badge.classList.remove('hidden');
+          btnLabel.textContent = 'อัปเดตคะแนน';
+          return;
+        }
+      }
+      badge.classList.add('hidden');
+      btnLabel.textContent = 'ส่งคะแนนโหวต';
+    }
+
+    const SCALE_NOTES = ['C5', 'D5', 'E5', 'G5', 'A5'];
+
+    function renderRatingScales(popCriterion = null, popValue = null) {
+      ['taste', 'value', 'repeat'].forEach((key) => {
+        const container = document.getElementById(`scale-${key}`);
+        const val = state.ratings[key];
+        const reactEl = document.getElementById(`react-${key}`);
+        reactEl.innerHTML = `<span class="emoji-hop">${DOLPHIN_REACTIONS[val]}</span> ${val}/5`;
+
+        container.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+          const active = i <= val;
+          const isPop = popCriterion === key && popValue === i;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.onclick = (e) => {
+            state.ratings[key] = i;
+            playBubblePop(SCALE_NOTES[i - 1]);
+            triggerHaptic(14);
+            const rect = btn.getBoundingClientRect();
+            spawnTapSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, [DOLPHIN_REACTIONS[i], '🫧', '✨']);
+            renderRatingScales(key, i);
+          };
+
+          btn.className = `bubble-rate-btn h-11 rounded-2xl border-2 font-display font-extrabold text-sm flex items-center justify-center ${
+            active
+              ? 'bubble-rate-active'
+              : 'bg-white/85 border-sky-100 text-slate-400 hover:border-sky-300'
+          } ${isPop ? 'bubble-pop-anim' : ''}`;
+          btn.textContent = i;
+          container.appendChild(btn);
+        }
+      });
+    }
+
+    // =========================================================================
+    // INPUT VALIDATION & SUBMISSION
+    // =========================================================================
+    function handleVoterInput(el) {
+      const clean = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      el.value = clean;
+      const check = document.getElementById('voter-check');
+
+      if (EMP_ID_REGEX.test(clean)) {
+        el.classList.remove('border-sky-100', 'border-rose-400');
+        el.classList.add('border-emerald-400');
+        check.textContent = '✓ พร้อม';
+        check.className = 'absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-600';
+        localStorage.setItem(STORAGE_KEYS.VOTER_ID, clean);
+        prefillExistingVote();
+        renderRatingScales();
+      } else {
+        el.classList.remove('border-emerald-400');
+        check.textContent = 'GCxxxxx';
+        check.className = 'absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400';
+      }
+    }
+
+    async function handleVoteSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('input-voter');
+      const voter = inputEl.value.trim().toUpperCase();
+
+      if (!EMP_ID_REGEX.test(voter)) {
+        inputEl.classList.add('shake-x', 'border-rose-400');
+        setTimeout(() => inputEl.classList.remove('shake-x'), 400);
+        inputEl.focus();
+        triggerHaptic(30);
+        showToast('กรุณากรอกรหัส GCxxxxx', true);
+        return;
+      }
+
+      const dayObj = state.config.days.find(d => Number(d.day) === Number(state.selectedDay));
+      if (!dayObj || dayObj.status !== 'open') return;
+
+      const btn = document.getElementById('btn-submit');
+      const label = document.getElementById('btn-submit-label');
+      btn.disabled = true;
+      label.textContent = 'กำลังบันทึก...';
+
+      const payload = {
+        id: `v_d${dayObj.day}_${voter}`,
+        day: Number(dayObj.day),
+        voter,
+        deviceId: state.deviceId,
+        taste: Number(state.ratings.taste),
+        value: Number(state.ratings.value),
+        repeat: Number(state.ratings.repeat),
+        comment: document.getElementById('input-comment').value.trim().slice(0, 200),
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        await callGasApi('submitVote', payload);
+        await fetchAllData(false);
+
+        playDolphinCelebration();
+        triggerHaptic([20, 40, 30]);
+        fireOceanConfetti();
+
+        const avg = ((payload.taste + payload.value + payload.repeat) / 3).toFixed(1);
+        document.getElementById('success-detail').textContent =
+          `วันที่ ${dayObj.day} • ${dayObj.shopName} (${avg}/5.0)`;
+
+        const modal = document.getElementById('success-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } catch (err) {
+        showToast('ส่งไม่สำเร็จ', true);
+      } finally {
+        btn.disabled = false;
+        prefillExistingVote();
+      }
+    }
+
+    function fireOceanConfetti() {
+      if (typeof confetti !== 'function') return;
+      const colors = ['#38BDF8', '#0EA5E9', '#FB7185', '#FDE047', '#6EE7B7'];
+      confetti({ particleCount: 70, spread: 75, colors, origin: { y: 0.65 } });
+      setTimeout(() => {
+        confetti({ particleCount: 45, angle: 60, spread: 55, colors, origin: { x: 0.1, y: 0.6 } });
+        confetti({ particleCount: 45, angle: 120, spread: 55, colors, origin: { x: 0.9, y: 0.6 } });
+      }, 220);
+    }
+
+    function closeSuccessModal() {
+      const m = document.getElementById('success-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function closeSuccessAndPodium() {
+      closeSuccessModal();
+      switchView('ranking');
+    }
+
+    // =========================================================================
+    // DEDICATED PODIUM SHOWCASE (RANK #1, #2, #3, #4 ONLY!)
+    // =========================================================================
+    function renderPodium() {
+      document.getElementById('total-votes-badge').textContent = state.votes.length;
+
+      const ranked = state.config.days
+        .map(d => ({ ...d, stats: getDayStats(d.day) }))
+        .sort((a, b) => b.stats.overall - a.stats.overall || b.stats.count - a.stats.count);
+
+      const first = ranked[0];
+      const second = ranked[1];
+      const third = ranked[2];
+      const fourth = ranked[3];
+
+      const cols = document.getElementById('podium-columns');
+      cols.innerHTML = '';
+
+      // Order: Left = #2, Center = #1, Right = #3
+      const topThreeLayout = [
+        {
+          rank: 2,
+          item: second,
+          heightClass: 'h-28',
+          delay: '0.12s',
+          pedestalBg: 'bg-gradient-to-b from-sky-200 via-sky-300 to-sky-400 border-white',
+          badgeBg: 'bg-sky-600 text-white',
+          medal: '🥈',
+          avatarSize: 'w-12 h-12 text-2xl'
+        },
+        {
+          rank: 1,
+          item: first,
+          heightClass: 'h-38 py-3',
+          delay: '0.24s',
+          pedestalBg: 'bg-gradient-to-b from-amber-200 via-yellow-300 to-amber-400 border-white shadow-lg',
+          badgeBg: 'bg-amber-500 text-white',
+          medal: '👑',
+          avatarSize: 'w-15 h-15 text-3xl ring-4 ring-amber-300/70'
+        },
+        {
+          rank: 3,
+          item: third,
+          heightClass: 'h-22',
+          delay: '0.04s',
+          pedestalBg: 'bg-gradient-to-b from-rose-200 via-pink-300 to-rose-400 border-white',
+          badgeBg: 'bg-rose-500 text-white',
+          medal: '🥉',
+          avatarSize: 'w-11 h-11 text-xl'
+        }
+      ];
+
+      topThreeLayout.forEach((slot) => {
+        const d = slot.item;
+        const scoreStr = d.stats.count > 0 ? d.stats.overall.toFixed(2) : '-';
+        const isFirst = slot.rank === 1;
+
+        const col = document.createElement('div');
+        col.className = 'flex flex-col items-center text-center';
+        col.innerHTML = `
+          <!-- Floating Avatar & Crown -->
+          <div class="relative mb-2 flex flex-col items-center">
+            <span class="text-lg leading-none mb-0.5 ${isFirst ? 'crown-float text-2xl' : ''}">${slot.medal}</span>
+            <div class="${slot.avatarSize} rounded-2xl bg-white shadow-md flex items-center justify-center ${isFirst ? 'dolphin-bob' : ''}">
+              ${d.emoji || '🍽️'}
+            </div>
+          </div>
+
+          <!-- Store Name -->
+          <p class="font-cute text-[11px] font-semibold text-slate-800 line-clamp-1 px-1 mb-1.5 w-full">
+            ${escapeHtml(d.shopName)}
+          </p>
+
+          <!-- Rising Podium Block -->
+          <div style="animation-delay: ${slot.delay}; min-height: ${isFirst ? '138px' : (slot.rank === 2 ? '106px' : '86px')}"
+            class="podium-rise w-full rounded-t-2xl border-t-2 border-x-2 ${slot.pedestalBg} p-2 flex flex-col items-center justify-between text-slate-900">
+            <span class="w-6 h-6 rounded-full ${slot.badgeBg} font-display font-extrabold text-xs flex items-center justify-center shadow-xs">
+              ${slot.rank}
+            </span>
+            <div class="my-auto">
+              <div class="font-display ${isFirst ? 'text-xl' : 'text-base'} font-extrabold text-slate-950 leading-none">
+                ${scoreStr}
+              </div>
+              <div class="text-[10px] font-semibold text-slate-800/80 mt-1">
+                ${d.stats.count} โหวต
+              </div>
+            </div>
+          </div>
+        `;
+        cols.appendChild(col);
+      });
+
+      // Rank #4 Pedestal Card
+      const r4Slot = document.getElementById('podium-rank4-slot');
+      if (fourth) {
+        const score4 = fourth.stats.count > 0 ? fourth.stats.overall.toFixed(2) : '-';
+        r4Slot.innerHTML = `
+          <div style="animation-delay: 0.32s"
+            class="podium-rise pearl-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-indigo-100 border border-indigo-200 font-display font-extrabold text-sm text-indigo-700 flex items-center justify-center shrink-0">
+                4
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-white border border-sky-100 flex items-center justify-center text-xl shrink-0">
+                ${fourth.emoji || '🍽️'}
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-cute text-sm font-semibold text-slate-800 truncate">${escapeHtml(fourth.shopName)}</h3>
+                <p class="text-[11px] text-slate-500">วันที่ ${fourth.day} • ${fourth.stats.count} โหวต</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-display text-lg font-extrabold text-indigo-900">${score4}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // REVIEWS RENDERER
+    // =========================================================================
+    function setReviewFilter(dayVal) {
+      state.reviewFilter = dayVal;
+      document.querySelectorAll('.rev-pill').forEach(btn => {
+        const active = String(btn.dataset.day) === String(dayVal);
+        btn.className = active
+          ? 'rev-pill px-3.5 h-8 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-xs shrink-0 transition'
+          : 'rev-pill px-3.5 h-8 rounded-full text-xs font-medium bg-white/80 text-slate-600 border border-white shrink-0 transition';
+      });
+      renderReviews();
+    }
+
+    function renderReviews() {
+      const container = document.getElementById('reviews-container');
+      container.innerHTML = '';
+
+      const list = state.votes
+        .filter(v => state.reviewFilter === 'all' || Number(v.day) === Number(state.reviewFilter))
+        .slice()
+        .sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+
+      if (!list.length) {
+        container.innerHTML = `<div class="pearl-card rounded-2xl p-8 text-center text-xs text-slate-500">ยังไม่มีรีวิว 🐬</div>`;
+        return;
+      }
+
+      list.forEach(v => {
+        const d = state.config.days.find(item => Number(item.day) === Number(v.day)) || { day: v.day, shopName: `วันที่ ${v.day}` };
+        const avg = ((Number(v.taste) + Number(v.value) + Number(v.repeat)) / 3).toFixed(1);
+
+        const card = document.createElement('div');
+        card.className = 'pearl-card rounded-2xl p-3.5 space-y-1';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-sky-700 truncate">วันที่ ${d.day} • ${escapeHtml(d.shopName)}</span>
+            <span class="font-display text-xs font-extrabold text-amber-500 shrink-0">★ ${avg}</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            ${v.comment ? escapeHtml(v.comment) : '<span class="text-slate-400">ให้คะแนนแล้ว</span>'}
+          </p>
+          <div class="text-[10px] text-slate-400">${maskVoterId(v.voter)}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // NAVIGATION & SETTINGS
+    // =========================================================================
+    function switchView(name) {
+      state.activeView = name;
+      const views = ['vote', 'ranking', 'reviews'];
+      const idx = views.indexOf(name);
+      document.getElementById('nav-sliding-pill').style.transform = `translateX(${idx * 100}%)`;
+
+      views.forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        const nav = document.getElementById(`nav-${v}`);
+        if (v === name) {
+          sec.classList.remove('hidden');
+          nav.className = 'relative z-10 h-12 flex flex-col items-center justify-center gap-0.5 text-sky-700 font-bold transition active:scale-90';
+        } else {
+          sec.classList.add('hidden');
+          nav.className = 'relative z-10 h-12 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition active:scale-90';
+        }
+      });
+
+      if (name === 'ranking') {
+        renderPodium();
+        playBubblePop('G5');
+      }
+      triggerHaptic(8);
+    }
+
+    function openSettingsModal() {
+      document.getElementById('input-gas-url').value = getGasUrl();
+      if (state.isAdminUnlocked) renderAdminDays();
+      const m = document.getElementById('settings-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settings-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function saveGasUrl() {
+      const url = document.getElementById('input-gas-url').value.trim();
+      if (!url.startsWith('https://')) {
+        showToast('URL ต้องขึ้นต้นด้วย https://', true);
+        return;
+      }
+      state.gasUrl = url;
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, url);
+      localStorage.setItem('foodfest_gas_url', url);
+      updateSyncBadge();
+      await fetchAllData(true);
+    }
+
+    async function useDemoMode() {
+      state.gasUrl = '';
+      localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+      localStorage.removeItem('foodfest_gas_url');
+      document.getElementById('input-gas-url').value = '';
+      updateSyncBadge();
+      await fetchAllData(false);
+      showToast('สลับเป็น Demo Mode แล้ว');
+    }
+
+    function unlockAdmin() {
+      const pass = document.getElementById('input-admin-pass').value;
+      if (pass === (state.config.adminPassword || 'admin1234') || pass === 'admin1234') {
+        state.isAdminUnlocked = true;
+        document.getElementById('admin-lock').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        renderAdminDays();
+        showToast('ปลดล็อกสำเร็จ');
+      } else {
+        showToast('รหัสผ่านไม่ถูกต้อง', true);
+      }
+    }
+
+    function renderAdminDays() {
+      document.getElementById('input-new-pass').value = state.config.adminPassword || 'admin1234';
+      const c = document.getElementById('admin-days-container');
+      c.innerHTML = '';
+
+      state.config.days.forEach((d, i) => {
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2';
+        row.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">วันที่ ${d.day}</span>
+            <select id="adm-st-${i}" class="h-7 px-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-800">
+              <option value="open" ${d.status === 'open' ? 'selected' : ''}>🟢 เปิด</option>
+              <option value="upcoming" ${d.status === 'upcoming' ? 'selected' : ''}>🟡 เร็วๆ นี้</option>
+              <option value="closed" ${d.status === 'closed' ? 'selected' : ''}>⚪ ปิด</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <input type="text" id="adm-em-${i}" value="${escapeHtml(d.emoji || '🍽️')}" class="h-8 rounded-lg bg-white border border-slate-200 text-center text-sm" />
+            <input type="text" id="adm-nm-${i}" value="${escapeHtml(d.shopName)}" class="col-span-4 h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900" />
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <input type="text" id="adm-dt-${i}" value="${escapeHtml(d.dateLabel || '')}" class="h-8 px-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-600" />
+            <input type="text" id="adm-mn-${i}" value="${escapeHtml(d.menu)}" class="col-span-2 h-8 px-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-600" />
+          </div>
+        `;
+        c.appendChild(row);
+      });
+    }
+
+    async function saveAdminConfig() {
+      const btn = document.getElementById('btn-save-cfg');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+      try {
+        const days = state.config.days.map((d, i) => ({
+          day: d.day,
+          dateLabel: document.getElementById(`adm-dt-${i}`).value.trim() || `วันที่ ${d.day}`,
+          shopName: document.getElementById(`adm-nm-${i}`).value.trim() || `ร้านวันที่ ${d.day}`,
+          menu: document.getElementById(`adm-mn-${i}`).value.trim() || '-',
+          emoji: document.getElementById(`adm-em-${i}`).value.trim() || '🍽️',
+          status: document.getElementById(`adm-st-${i}`).value
+        }));
+
+        const cfg = {
+          ...state.config,
+          adminPassword: document.getElementById('input-new-pass').value.trim() || 'admin1234',
+          days
+        };
+        await callGasApi('saveConfig', cfg);
+        state.config = cfg;
+        renderAll(true);
+        showToast('บันทึกสำเร็จ');
+      } catch (e) {
+        showToast('บันทึกไม่สำเร็จ', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกการเปลี่ยนแปลง';
+      }
+    }
+
+    async function executeResetVotes() {
+      const btn = document.getElementById('btn-confirm-reset');
+      btn.disabled = true;
+      try {
+        await callGasApi('resetVotes', {});
+        state.votes = [];
+        document.getElementById('reset-confirm').classList.add('hidden');
+        renderAll(true);
+        showToast('ล้างผลโหวตแล้ว');
+      } catch (e) {
+        showToast('ลบไม่สำเร็จ', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-2xl text-xs font-semibold text-center shadow-lg backdrop-blur-md border ${
+        isError
+          ? 'bg-rose-500 text-white border-rose-300'
+          : 'bg-sky-900/90 text-white border-sky-400/30'
+      }`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 200);
+      }, 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initOceanBubbles();
+      state.deviceId = getDeviceId();
+      const savedVoter = localStorage.getItem(STORAGE_KEYS.VOTER_ID);
+      if (savedVoter) {
+        const input = document.getElementById('input-voter');
+        input.value = savedVoter;
+        handleVoterInput(input);
+      }
+      fetchAllData(false);
+    });
+  </script>
+</body>
+</html>
