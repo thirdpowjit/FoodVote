@@ -1583,7 +1583,7 @@
 
     function unlockAdmin() {
       const pass = document.getElementById('input-admin-pass').value;
-      if (pass === (state.config.adminPassword || 'admin1234') || pass === 'admin1234') {
+      if (pass === (state.config.adminPassword || 'third') || pass === 'third') {
         state.isAdminUnlocked = true;
         document.getElementById('admin-lock').classList.add('hidden');
         document.getElementById('admin-panel').classList.remove('hidden');
@@ -1595,7 +1595,7 @@
     }
 
     function renderAdminDays() {
-      document.getElementById('input-new-pass').value = state.config.adminPassword || 'admin1234';
+      document.getElementById('input-new-pass').value = state.config.adminPassword || 'third';
       const c = document.getElementById('admin-days-container');
       c.innerHTML = '';
 
@@ -1640,7 +1640,7 @@
 
         const cfg = {
           ...state.config,
-          adminPassword: document.getElementById('input-new-pass').value.trim() || 'admin1234',
+          adminPassword: document.getElementById('input-new-pass').value.trim() || 'third',
           days
         };
         await callGasApi('saveConfig', cfg);
